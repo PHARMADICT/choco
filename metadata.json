@@ -1,0 +1,6 @@
+{
+  "name": "Dubai Pharmacy Sales Tracker",
+  "description": "Mobile-first offline PWA sales tracker for pharmacy sales representatives in Dubai with delay-show tap buffer, promo pricing, ledger, CSV/TSV/WhatsApp/JPG exports, paste importer, JSON backup, and live Firestore sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

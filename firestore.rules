@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// Hardened Firestore Security Rules for Dubai Pharmacy Sales Tracker
+// Enable Authentication -> Sign-in method -> Anonymous in Firebase Console.
+// Deploy these rules under Firestore Database -> Rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidWorkspaceId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 40
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidWorkspaceDoc(data) {
+      return data.keys().hasAll(['schemaVersion', 'catalogVersion', 'catalog', 'entries', 'meta', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['schemaVersion', 'catalogVersion', 'catalog', 'entries', 'meta', 'updatedAt', 'updatedBy'])
+        && data.schemaVersion is number
+        && data.catalogVersion is number
+        && data.catalog is list
+        && data.catalog.size() <= 500
+        && data.entries is map
+        && data.meta is map
+        && data.updatedAt is number
+        && data.updatedBy is string
+        && data.updatedBy.size() <= 128;
+    }
+
+    match /workspaces/{workspaceId} {
+      allow get: if isSignedIn() && isValidWorkspaceId(workspaceId);
+      allow list: if false;
+      allow create, update: if isSignedIn()
+        && isValidWorkspaceId(workspaceId)
+        && isValidWorkspaceDoc(request.resource.data);
+      allow delete: if false;
+    }
+  }
+}
